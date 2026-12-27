@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>FrameTally · Render handoff</title>
+<style>/* CSS */</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+<symbol id="i-logo" viewBox="0 0 36 36"><path d="M0 10 17 1l18 9-17 9zM0 18l5-2.7 13 6.6 12-6.6 5 2.7-17 9zM0 26l5-2.7 13 6.6 12-6.6 5 2.7-17 9z" fill="currentColor" stroke="none"/></symbol>
+<symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM9 14h6m-3-3v6"/></symbol>
+<symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 2.7 0 1 1 4 2.55c-.8.4-1 1-1 2M12 17h.01"/></symbol>
+<symbol id="i-import" viewBox="0 0 24 24"><path d="M12 16V3M7 8l5-5 5 5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"/></symbol>
+<symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v13M7 11l5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+<symbol id="i-monitor" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4M8 21h8"/></symbol>
+<symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M5 16H4a1 1 0 0 1-1-1V5a2 2 0 0 1 2-2h10a1 1 0 0 1 1 1v1"/></symbol>
+<symbol id="i-film" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M6 4v16M18 4v16M2 9h4M2 15h4M18 9h4M18 15h4"/></symbol>
+<symbol id="i-plan" viewBox="0 0 24 24"><path d="M4 7h16l-4-4m4 14H4l4 4M4 12h16"/></symbol>
+<symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 3v6h6M4 8a9 9 0 1 1-.5 7"/></symbol>
+<symbol id="i-stack" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+<symbol id="i-pencil" viewBox="0 0 24 24"><path d="m4 16 13-13 4 4-13 13-5 1zM14 6l4 4"/></symbol>
+<symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+<symbol id="i-previous" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5 11-11"/></symbol>
+</defs></svg>
+<header><nav class="wrap"><div class="brand"><svg class="logo"><use href="#i-logo"/></svg>FrameTally</div>
+<div class="spacer"></div><span class="local"><i></i>Runs offline</span>
+<button id="help" class="flat" data-icon="help">How it works</button></nav></header>
+<main class="wrap">
+<section class="hero">
+<div><div class="line"><h1>Render handoff</h1><span id="demo">Demo</span></div>
+<p>See which frames to collect and which to render again.</p></div>
+<div class="actions"><button id="load" data-icon="import">Import inventory</button>
+<button id="folder" class="primary" data-icon="folder">Add folder</button></div>
+<input hidden id="inv-input" type="file" accept=".json,application/json" multiple>
+<input hidden id="dir-input" type="file" webkitdirectory multiple>
+</section>
+<div id="error" role="alert" hidden></div>
+<section class="panel intro" id="intro" hidden><h2>Start with a folder of numbered images</h2>
+<p>Select a folder on this computer or import a FrameTally inventory from another machine.</p>
+<button id="try">Load demo</button></section>
+<div id="work">
+<section class="panel">
+<div class="settings">
+<label class="seq"><span>Sequence</span><span class="picker"><svg class="icon"><use href="#i-film"/></svg><select id="sequence"></select></span></label>
+<div class="bounds"><label>Start<input id="start" type="number" min="0" max="999999999" required></label>
+<label>End<input id="end" type="number" min="0" max="999999999" required></label>
+<label>Step<input id="step" type="number" min="1" max="999999999" required></label></div>
+<button class="flat" id="reset" data-icon="refresh" title="Reset to the observed range and a step of 1">Reset range</button>
+</div>
+<div id="range-error" role="alert" hidden></div>
+<div class="board" id="board">
+<div class="board-head"><div class="headline"><h2>Frame coverage</h2><span id="counts"></span></div>
+<div class="legend"><span><i class="ok"></i>Found</span><span><i class="amb"></i>Overlap</span><span><i class="bad"></i>Missing</span><span><i class="zero"></i>Empty file</span></div></div>
+<div class="scroll"><div id="matrix"></div></div>
+<div class="board-foot"><span id="detail"></span><div class="line" id="paging" hidden>
+<button class="tiny" id="prev" aria-label="Previous frames" data-icon="previous"></button><span id="page"></span>
+<button class="tiny" id="next" aria-label="Next frames" data-icon="next"></button></div></div>
+</div>
+</section>
+<div class="below" id="results">
+<section class="panel card">
+<div class="line card-title"><svg class="icon"><use href="#i-plan"/></svg><h2>Transfer plan</h2><span class="badge" id="assigned"></span></div>
+<div id="transfers"></div>
+<div class="notice" id="notice"><span id="ambiguity"></span><button class="flat" id="review">Review</button></div>
+<button id="export" data-icon="download">Save plan</button>
+</section>
+<section class="panel card rerender">
+<div class="line card-title"><svg class="icon"><use href="#i-refresh"/></svg><h2>Re-render</h2><span class="badge" id="gap-count"></span></div>
+<div class="switch" role="group" aria-label="Frame list format"><button id="plain" aria-pressed="true">Frame list</button><button id="blender" aria-pressed="false">Blender</button></div>
+<div class="output"><code id="gaps"></code><button class="tiny" id="copy" data-icon="copy" aria-label="Copy frame list" title="Copy frame list"></button></div>
+<p id="hint"></p><div id="zeros"></div>
+</section>
+</div>
+</div>
+<footer><span>FrameTally 1.0 &nbsp; / &nbsp; MIT License</span><button id="clear" class="flat">Clear session</button></footer>
+</main>
+<dialog id="guide" aria-labelledby="guide-title">
+<div class="line"><h2 id="guide-title">How it works</h2><div class="spacer"></div><button class="tiny exit" data-icon="close" aria-label="Close help"></button></div>
+<ol>
+<li><b>Add a folder on each machine.</b> Choose a single folder of numbered images. Only top-level filenames and sizes are used. Subfolders are skipped. Your first selection replaces the demo.</li>
+<li><b>Share inventories.</b> Click the download arrow beside a machine to save its JSON inventory. Import these files together on one computer. You can also add several local folders.</li>
+<li><b>Choose one shot and pass.</b> Match the prefix and extension exactly. Set the expected first and last frames, including any missing ends. Step 2 checks every other frame.</li>
+<li><b>Review overlaps.</b> Choose which machine supplies each repeated frame. Equal sizes do not prove identical images. Empty files never count as available.</li>
+<li><b>Collect and re-render.</b> Copy each machine’s filename list or save a plan for the CLI pack command. Render the gaps using the frame list. Check your images visually before delivery.</li>
+</ol>
+<p>Everything runs locally. Inventories include machine labels, filenames and sizes. Review them before sharing. Clearing or reloading discards this session.</p>
+</dialog>
+<dialog id="resolve" aria-labelledby="resolve-title">
+<div class="line"><h2 id="resolve-title">Review overlaps</h2><div class="spacer"></div><button class="tiny exit" aria-label="Close review" data-icon="close"></button></div>
+<p>Choose one file for each frame. Compare the actual renders if you’re unsure which is best.</p>
+<div id="decisions"></div>
+<div class="line" id="review-pager"><button id="back">Previous</button><span id="review-page"></span><button id="forward">Next</button></div>
+<div class="line bottom"><button id="first">Use first source for all</button><div class="spacer"></div><button class="primary exit">Done</button></div>
+</dialog>
+<dialog id="rename" aria-labelledby="rename-title">
+<div class="line"><h2 id="rename-title">Rename machine</h2><div class="spacer"></div><button class="tiny exit" aria-label="Close rename" data-icon="close"></button></div>
+<form id="name-form"><label>Machine name<input id="machine" required maxlength="100" autocomplete="off"></label><p id="name-error" role="alert"></p><button class="primary">Save name</button></form>
+</dialog>
+<dialog id="manual"><h2>Copy manually</h2><p>Clipboard access is unavailable. Select and copy this text.</p><textarea id="clipboard" readonly></textarea><button class="exit">Close</button></dialog>
+<div role="status" id="toast" hidden></div>
+<script type="module">
+/* CORE */
+/* APP */
+</script>
+</body>
+</html>

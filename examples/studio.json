@@ -1,0 +1,10 @@
+{
+  "format": "frametally/inventory-v1",
+  "source": "Studio",
+  "files": [
+    { "name": "take.0001.exr", "size": 9316064 },
+    { "name": "take.0002.exr", "size": 9110368 },
+    { "name": "take.0003.exr", "size": 9412082 },
+    { "name": "take.0004.exr", "size": 0 }
+  ]
+}

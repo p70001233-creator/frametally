@@ -1,0 +1,9 @@
+{
+  "format": "frametally/inventory-v1",
+  "source": "Laptop",
+  "files": [
+    { "name": "take.0003.exr", "size": 9487174 },
+    { "name": "take.0004.exr", "size": 9212128 },
+    { "name": "take.0007.exr", "size": 9229344 }
+  ]
+}

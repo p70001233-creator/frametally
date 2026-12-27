@@ -1,0 +1,15 @@
+{
+  "name": "frametally",
+  "version": "1.0.0",
+  "description": "Compare render inventories across machines. Plan one transfer per frame and re-render only the gaps.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "bin": { "frametally": "./cli.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test",
+    "check": "node scripts/build.mjs --check && node --test"
+  }
+}

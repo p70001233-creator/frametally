@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 320" role="img" aria-labelledby="title desc">
+  <title id="title">Eight-frame render handoff</title>
+  <desc id="desc">Studio and Laptop both have frame 3. Laptop covers Studio’s empty frame 4. Only frames 5, 6 and 8 need rendering.</desc>
+  <defs>
+    <rect id="cell" width="72" height="32" rx="6"/>
+    <pattern id="stripes" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <path stroke="#ff8890" stroke-width="4" d="M0 0v8"/>
+    </pattern>
+    <g id="track" fill="#323848">
+      <use href="#cell"/><use href="#cell" x="82"/><use href="#cell" x="164"/><use href="#cell" x="246"/>
+      <use href="#cell" x="328"/><use href="#cell" x="410"/><use href="#cell" x="492"/><use href="#cell" x="574"/>
+    </g>
+  </defs>
+  <rect width="920" height="320" rx="20" fill="#1a1e2a"/>
+  <g font-family="Arial, sans-serif" fill="#f6f7fc">
+    <text x="34" y="45" font-weight="bold" font-size="23">Frame coverage</text>
+    <g font-size="15" fill="#e0e4ef">
+      <rect x="388" y="31" width="13" height="13" rx="3" fill="#63ddb8"/><text x="410" y="43">Found</text>
+      <rect x="494" y="31" width="13" height="13" rx="3" fill="#ffc46b"/><text x="516" y="43">Overlap</text>
+      <rect x="614" y="31" width="13" height="13" rx="3" fill="#ff7981"/><text x="636" y="43">Missing</text>
+      <rect x="741" y="31" width="13" height="13" rx="3" fill="url(#stripes)" stroke="#ff8890"/><text x="763" y="43">Empty file</text>
+    </g>
+    <g fill="#c0c8d9" text-anchor="middle" font-size="15" font-family="monospace">
+      <text x="222" y="86">01</text><text x="304" y="86">02</text><text x="386" y="86">03</text><text x="468" y="86">04</text>
+      <text x="550" y="86">05</text><text x="632" y="86">06</text><text x="714" y="86">07</text><text x="796" y="86">08</text>
+    </g>
+    <g font-size="18">
+      <text x="34" y="123">Studio</text><text x="34" y="171">Laptop</text>
+      <text x="34" y="236" font-weight="bold">Combined</text>
+      <text x="864" y="123">3</text><text x="864" y="171">3</text><text x="864" y="236">5</text>
+    </g>
+    <path d="M34 195H886" stroke="#464d60"/>
+    <g transform="translate(186 101)" fill="#63ddb8">
+      <use href="#track"/><use href="#cell"/><use href="#cell" x="82"/><use href="#cell" x="164" fill="#ffc46b"/>
+      <use href="#cell" x="246" fill="url(#stripes)" stroke="#ff8890"/>
+    </g>
+    <g transform="translate(186 149)" fill="#63ddb8">
+      <use href="#track"/><use href="#cell" x="164" fill="#ffc46b"/><use href="#cell" x="246"/><use href="#cell" x="492"/>
+    </g>
+    <g transform="translate(186 214)" fill="#63ddb8">
+      <use href="#cell"/><use href="#cell" x="82"/><use href="#cell" x="164" fill="#ffc46b"/><use href="#cell" x="246"/>
+      <use href="#cell" x="328" fill="#ff7981"/><use href="#cell" x="410" fill="#ff7981"/>
+      <use href="#cell" x="492"/><use href="#cell" x="574" fill="#ff7981"/>
+    </g>
+    <text x="34" y="289" font-size="17" fill="#c0c8d9">Choose a copy for frame 3. Re-render only 5, 6 and 8.</text>
+  </g>
+</svg>
